@@ -1,0 +1,780 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package com.mycompany.koneksi_database;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ *
+ * @author ahmad ragiel 
+ */
+
+public final class PagePengeluaranPribadi extends javax.swing.JFrame {
+private int selectedID = -1;
+private boolean allowFilter = false;
+private javax.swing.JLabel labelTotal;
+
+    /**
+     * Creates new form PagePengeluaranPribadi
+     */
+    public PagePengeluaranPribadi() {
+        initComponents();
+        load_table();
+        initComboBox();
+        hitungTotal();
+        allowFilter = true;
+    }
+    public void reset_inputan(){
+    list_hari.setSelectedIndex(0);
+    list_bulan.setSelectedIndex(0);
+    list_tahun.setSelectedIndex(0);
+    list_kategori.setSelectedIndex(0);
+    list_metode.setSelectedIndex(0);
+    text_keterangan.setText("");
+    text_jumlah.setText("");
+    selectedID = -1;
+    }
+    
+    public void load_table(){
+        DefaultTableModel model = new DefaultTableModel();
+        model.addColumn("ID");
+        model.addColumn("Tanggal");
+        model.addColumn("Keterangan");
+        model.addColumn("Kategori");
+        model.addColumn("Jumlah");
+        model.addColumn("Metode");
+        
+        try {
+            int no = 1;
+            String query = "select * from pengeluaran";
+            Connection koneksi = Koneksi_Database.getKoneksi();
+            Statement st = koneksi.createStatement();
+            ResultSet res = st.executeQuery(query);
+            while(res.next()){
+                model.addRow(
+                        new Object[]{
+                            res.getInt("id"),
+                            res.getString("tanggal"),
+                            res.getString("keterangan"),
+                            res.getString("kategori"),
+                            res.getInt("jumlah"),
+                            res.getString("metode")
+                        }
+                );
+            }tbl_info.setModel(model);  
+        }catch (Exception e) {  
+    }
+}
+    private void initComboBox() {
+        
+    list_hari.removeAllItems();
+    for (int i = 1; i <= 31; i++) {
+        list_hari.addItem(String.format("%02d", i));
+    }
+
+    list_bulan.removeAllItems();
+    for (int i = 1; i <= 12; i++) {
+        list_bulan.addItem(String.format("%02d", i));
+    }
+
+    list_tahun.removeAllItems();
+    for (int i = 2022; i <= 2030; i++) {
+        list_tahun.addItem(String.valueOf(i));
+    }
+
+    list_kategori.setModel(new javax.swing.DefaultComboBoxModel<>(
+        new String[]{"Makanan", "Minuman", "Barang", "Lainnya"}
+    ));
+
+    list_metode.setModel(new javax.swing.DefaultComboBoxModel<>(
+        new String[]{"Tunai", "Transfer", "E-Wallet","M-Banking"}
+    ));
+}
+    private void hitungTotal() {
+    try {
+        Connection conn = Koneksi_Database.getKoneksi();
+        String sql = "SELECT SUM(jumlah) AS total FROM pengeluaran";
+        Statement st = conn.createStatement();
+        ResultSet rs = st.executeQuery(sql);
+
+        if (rs.next()) {
+            int total = rs.getInt("total");
+            text_total.setText("Rp " + String.format("%,d", total));
+        } else {
+            text_total.setText("Rp 0");
+        }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, "Gagal hitung total: " + e.getMessage());
+    }
+}
+    private void hitungTotalFilter(String bulan, String tahun, String kategori, String metode) {
+    try {
+        Connection conn = Koneksi_Database.getKoneksi();
+
+        String sql = "SELECT SUM(jumlah) AS total FROM pengeluaran WHERE 1=1";
+
+        if (!tahun.equals("Semua")) {
+            sql += " AND YEAR(tanggal) = " + tahun;
+        }
+
+        if (!bulan.equals("Semua")) {
+            sql += " AND MONTH(tanggal) = " + bulan;
+        }
+
+        if (!kategori.equals("Semua")) {
+            sql += " AND kategori = '" + kategori + "'";
+        }
+
+        if (!metode.equals("Semua")) {
+            sql += " AND metode = '" + metode + "'";
+        }
+
+        Statement st = conn.createStatement();
+        ResultSet rs = st.executeQuery(sql);
+
+        if (rs.next()) {
+            int total = rs.getInt("total");
+            text_total.setText("Rp " + String.format("%,d", total));
+        } else {
+            text_total.setText("Rp 0");
+        }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, "Gagal hitung total filter: " + e.getMessage());
+    }
+}
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        list_hari = new javax.swing.JComboBox<>();
+        list_bulan = new javax.swing.JComboBox<>();
+        list_tahun = new javax.swing.JComboBox<>();
+        jLabel3 = new javax.swing.JLabel();
+        list_kategori = new javax.swing.JComboBox<>();
+        jLabel4 = new javax.swing.JLabel();
+        text_jumlah = new javax.swing.JTextField();
+        jLabel5 = new javax.swing.JLabel();
+        list_metode = new javax.swing.JComboBox<>();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tbl_info = new javax.swing.JTable();
+        btn_simpan = new javax.swing.JButton();
+        btn_update = new javax.swing.JButton();
+        btn_reset = new javax.swing.JButton();
+        btn_hapus = new javax.swing.JButton();
+        filterbulan = new javax.swing.JLabel();
+        combobox_bulan = new javax.swing.JComboBox<>();
+        filtertahun = new javax.swing.JLabel();
+        combobox_tahun = new javax.swing.JComboBox<>();
+        combobox_kategori = new javax.swing.JComboBox<>();
+        filterkategori = new javax.swing.JLabel();
+        btn_filter = new javax.swing.JButton();
+        metode = new javax.swing.JLabel();
+        combobox_metode = new javax.swing.JComboBox<>();
+        jLabel6 = new javax.swing.JLabel();
+        text_keterangan = new javax.swing.JTextField();
+        jLabel7 = new javax.swing.JLabel();
+        text_total = new javax.swing.JTextField();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setText("Tanggal");
+
+        jLabel2.setText("Keterangan");
+
+        list_hari.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                list_hariActionPerformed(evt);
+            }
+        });
+        for (int i = 1; i <= 31; i++) list_hari.addItem(String.valueOf(i));
+
+        list_bulan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                list_bulanActionPerformed(evt);
+            }
+        });
+        for (int i = 1; i <= 12; i++) list_bulan.addItem(String.valueOf(i));
+
+        list_tahun.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                list_tahunActionPerformed(evt);
+            }
+        });
+        for (int i = 2020; i <= 2030; i++) list_tahun.addItem(String.valueOf(i));
+
+        jLabel3.setText("Kategori");
+
+        list_kategori.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Makanan", "Minuman", "Barang", "Lainnya" }));
+        list_kategori.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                list_kategoriActionPerformed(evt);
+            }
+        });
+
+        jLabel4.setText("Jumlah (Rp)");
+
+        jLabel5.setText("Metode");
+
+        list_metode.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tunai", "E-Wallet", "M-Banking" }));
+        list_metode.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                list_metodeActionPerformed(evt);
+            }
+        });
+
+        tbl_info.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "No", "Tanggal", "Keterangan", "Kategori", "Jumlah", "Metode"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Integer.class, java.lang.Object.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
+        tbl_info.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tbl_infoMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tbl_info);
+
+        btn_simpan.setFont(new java.awt.Font("sansserif", 1, 12)); // NOI18N
+        btn_simpan.setText("Simpan");
+        btn_simpan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_simpanActionPerformed(evt);
+            }
+        });
+
+        btn_update.setFont(new java.awt.Font("sansserif", 1, 12)); // NOI18N
+        btn_update.setText("Update");
+        btn_update.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_updateActionPerformed(evt);
+            }
+        });
+
+        btn_reset.setFont(new java.awt.Font("sansserif", 1, 12)); // NOI18N
+        btn_reset.setText("Reset");
+        btn_reset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_resetActionPerformed(evt);
+            }
+        });
+
+        btn_hapus.setFont(new java.awt.Font("sansserif", 1, 12)); // NOI18N
+        btn_hapus.setText("Hapus");
+        btn_hapus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_hapusActionPerformed(evt);
+            }
+        });
+
+        filterbulan.setText("Filter Bulan");
+
+        combobox_bulan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" }));
+
+        filtertahun.setText("Filter Tahun");
+
+        combobox_tahun.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027", "2028", "2029", "2030" }));
+
+        combobox_kategori.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "Makanan", "Minuman", "Barang", "Lainnya" }));
+
+        filterkategori.setText("Filter Kategori");
+
+        btn_filter.setFont(new java.awt.Font("sansserif", 1, 12)); // NOI18N
+        btn_filter.setText("Filter");
+        btn_filter.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_filterActionPerformed(evt);
+            }
+        });
+
+        metode.setText("Filter Metode");
+
+        combobox_metode.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "Tunai", "E-Wallet", "M-Banking" }));
+
+        jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel6.setText("Manajemen Pengeluaran Pribadi");
+
+        jLabel7.setText("Total :");
+
+        text_total.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                text_totalActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jScrollPane1)
+                        .addContainerGap())
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel2)
+                            .addComponent(jLabel3)
+                            .addComponent(jLabel4)
+                            .addComponent(jLabel5)
+                            .addComponent(jLabel1))
+                        .addGap(10, 10, 10)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(text_jumlah)
+                            .addComponent(list_kategori, javax.swing.GroupLayout.Alignment.TRAILING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(list_metode, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(list_hari, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(list_bulan, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(list_tahun, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addComponent(text_keterangan))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btn_reset, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btn_hapus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btn_update, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btn_simpan, javax.swing.GroupLayout.DEFAULT_SIZE, 108, Short.MAX_VALUE))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(filterbulan)
+                                        .addGap(26, 26, 26)
+                                        .addComponent(combobox_bulan, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(filterkategori)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                        .addComponent(combobox_kategori, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(filtertahun)
+                                        .addGap(23, 23, 23)
+                                        .addComponent(combobox_tahun, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(metode)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                        .addComponent(combobox_metode, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(62, 62, 62)
+                                .addComponent(btn_filter, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(24, 24, 24))))
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(215, 215, 215)
+                        .addComponent(jLabel6))
+                    .addGroup(layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jLabel7)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(text_total, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel6)
+                .addGap(8, 8, 8)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(list_hari, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(list_tahun, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btn_simpan, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(filterbulan)
+                    .addComponent(combobox_bulan, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(list_bulan, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel2)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(combobox_tahun, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(filtertahun)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(combobox_kategori, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(filterkategori))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(combobox_metode, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(metode))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btn_filter, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btn_reset, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(4, 4, 4)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(text_keterangan, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btn_update, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btn_hapus, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(list_kategori, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel3))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(text_jumlah, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel4))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(list_metode, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel5))))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(text_total, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(16, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void list_hariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_list_hariActionPerformed
+        
+    }//GEN-LAST:event_list_hariActionPerformed
+
+    private void list_bulanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_list_bulanActionPerformed
+        
+    }//GEN-LAST:event_list_bulanActionPerformed
+
+    private void list_tahunActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_list_tahunActionPerformed
+        
+    }//GEN-LAST:event_list_tahunActionPerformed
+
+    private void list_kategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_list_kategoriActionPerformed
+        
+    }//GEN-LAST:event_list_kategoriActionPerformed
+
+    private void list_metodeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_list_metodeActionPerformed
+       
+    }//GEN-LAST:event_list_metodeActionPerformed
+
+    private void btn_filterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_filterActionPerformed
+    if (!allowFilter) return;    
+    Object objBulan   = combobox_bulan.getSelectedItem();
+    Object objTahun   = combobox_tahun.getSelectedItem();
+    Object objKategori = combobox_kategori.getSelectedItem();
+    Object objMetode   = combobox_metode.getSelectedItem();
+
+    String bulan = objBulan.toString();
+    String tahun = objTahun.toString();
+    String kategori = objKategori.toString();
+    String metode = objMetode.toString();
+
+    String sql = "SELECT id, tanggal, keterangan, kategori, jumlah, metode "
+           + "FROM pengeluaran WHERE 1=1";
+
+if (!tahun.equals("Semua")) {
+    sql += " AND YEAR(tanggal) = " + tahun;
+}
+
+if (!bulan.equals("Semua")) {
+    sql += " AND MONTH(tanggal) = " + bulan;
+}
+
+if (!kategori.equals("Semua")) {
+    sql += " AND kategori = '" + kategori + "'";
+}
+
+if (!metode.equals("Semua")) {
+    sql += " AND metode = '" + metode + "'";
+}
+
+    
+    if (objBulan == null || objTahun == null || objKategori == null || objMetode == null) {
+        JOptionPane.showMessageDialog(null, "Ada filter yang belum dipilih!");
+        return;
+    }
+    
+    DefaultTableModel model = new DefaultTableModel();
+    model.addColumn("ID");
+    model.addColumn("Tanggal");
+    model.addColumn("Keterangan");
+    model.addColumn("Kategori");
+    model.addColumn("Jumlah");
+    model.addColumn("Metode");
+
+    try {
+        Connection conn = Koneksi_Database.getKoneksi();
+        PreparedStatement pst = conn.prepareStatement(sql);
+        ResultSet rs = pst.executeQuery();
+
+        while (rs.next()) {
+            model.addRow(new Object[]{
+                rs.getInt("id"),
+                rs.getString("tanggal"),
+                rs.getString("keterangan"),
+                rs.getString("kategori"),
+                rs.getInt("jumlah"),
+                rs.getString("metode")
+            });
+        }
+
+        tbl_info.setModel(model);
+        hitungTotalFilter(bulan, tahun, kategori, metode);
+
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, "Error Filter: " + e.getMessage());
+    }
+    }//GEN-LAST:event_btn_filterActionPerformed
+
+    private void btn_simpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_simpanActionPerformed
+    String hari = list_hari.getSelectedItem().toString();
+    String bulan = list_bulan.getSelectedItem().toString();
+    String tahun = list_tahun.getSelectedItem().toString();
+    String keterangan = text_keterangan.getText();
+    String kategori = list_kategori.getSelectedItem().toString();
+    String jumlah = text_jumlah.getText();
+    String metode = list_metode.getSelectedItem().toString();
+
+    if (hari.isEmpty() || bulan.isEmpty() || tahun.isEmpty() ||
+        keterangan.isEmpty() || kategori.isEmpty() || jumlah.isEmpty() || metode.isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Semua inputan harus diisi");
+        return;
+    }
+
+    String tanggalFix = tahun + "-" + bulan + "-" + hari;
+
+    String query = "INSERT INTO pengeluaran (tanggal, keterangan, kategori, jumlah, metode) VALUES (?, ?, ?, ?, ?)";
+
+    try (Connection koneksi = Koneksi_Database.getKoneksi()) {
+        PreparedStatement pst = koneksi.prepareStatement(query);
+        pst.setString(1, tanggalFix);
+        pst.setString(2, keterangan);
+        pst.setString(3, kategori);
+        pst.setInt(4, Integer.parseInt(jumlah));
+        pst.setString(5, metode);
+
+        int result = pst.executeUpdate();
+
+        if (result > 0) {
+            JOptionPane.showMessageDialog(null, "Berhasil menyimpan data!");
+            load_table();
+            reset_inputan();
+            hitungTotal();  
+        } else {
+            JOptionPane.showMessageDialog(null, "Gagal menyimpan data!");
+        }
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(null, "Terjadi kesalahan: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btn_simpanActionPerformed
+
+    private void btn_updateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_updateActionPerformed
+    if (selectedID == -1) {
+        JOptionPane.showMessageDialog(null, "Pilih data dulu dari tabel!");
+        return;
+    }
+
+    String hari = list_hari.getSelectedItem().toString();
+    String bulan = list_bulan.getSelectedItem().toString();
+    String tahun = list_tahun.getSelectedItem().toString();
+    String keterangan = text_keterangan.getText();
+    String kategori = list_kategori.getSelectedItem().toString();
+    String jumlah = text_jumlah.getText();
+    String metode = list_metode.getSelectedItem().toString();
+
+    String tanggalFix = tahun + "-" + bulan + "-" + hari;
+
+    String query = "UPDATE pengeluaran SET tanggal=?, keterangan=?, kategori=?, jumlah=?, metode=? WHERE id=?";
+
+    try (Connection koneksi = Koneksi_Database.getKoneksi()) {
+        PreparedStatement pst = koneksi.prepareStatement(query);
+
+        pst.setString(1, tanggalFix);
+        pst.setString(2, keterangan);
+        pst.setString(3, kategori);
+        pst.setInt(4, Integer.parseInt(jumlah));
+        pst.setString(5, metode);
+        pst.setInt(6, selectedID);
+
+        pst.executeUpdate();
+        JOptionPane.showMessageDialog(null, "Berhasil update data!");
+
+        load_table();
+        reset_inputan();
+        hitungTotal();  
+        selectedID = -1;
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null,"Terjadi kesalahan "+e.getMessage());
+    }
+    }//GEN-LAST:event_btn_updateActionPerformed
+
+    private void tbl_infoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tbl_infoMouseClicked
+        int row = tbl_info.getSelectedRow();
+    DefaultTableModel model = (DefaultTableModel) tbl_info.getModel();
+
+    selectedID = Integer.parseInt(model.getValueAt(row, 0).toString());
+
+    String tanggal = model.getValueAt(row, 1).toString();
+    String keterangan = model.getValueAt(row, 2).toString();
+    String kategori = model.getValueAt(row, 3).toString();
+    String jumlah = model.getValueAt(row, 4).toString();
+    String metode = model.getValueAt(row, 5).toString();
+
+
+
+    String[] tglSplit = tanggal.split("-");
+    list_tahun.setSelectedItem(tglSplit[0]);
+    list_bulan.setSelectedItem(tglSplit[1]);
+    list_hari.setSelectedItem(tglSplit[2]);
+
+    text_keterangan.setText(keterangan);
+    text_jumlah.setText(jumlah);
+    list_kategori.setSelectedItem(kategori);
+    list_metode.setSelectedItem(metode);
+    }//GEN-LAST:event_tbl_infoMouseClicked
+
+    private void btn_hapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_hapusActionPerformed
+         if (selectedID == -1) {
+        JOptionPane.showMessageDialog(null, "Pilih data dari tabel!");
+        return;
+    }
+
+    int confirm = JOptionPane.showConfirmDialog(null, "Yakin hapus data?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
+
+    if (confirm == JOptionPane.YES_OPTION) {
+        try (Connection koneksi = Koneksi_Database.getKoneksi()) {
+            String query = "DELETE FROM pengeluaran WHERE id=?";
+            PreparedStatement pst = koneksi.prepareStatement(query);
+            pst.setInt(1, selectedID);
+            pst.executeUpdate();
+
+            JOptionPane.showMessageDialog(null, "Data berhasil dihapus!");
+
+            load_table();
+            reset_inputan();
+            hitungTotal();  
+            selectedID = -1;
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, e.getMessage());
+        }
+    }
+    }//GEN-LAST:event_btn_hapusActionPerformed
+
+    private void btn_resetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_resetActionPerformed
+    list_hari.setSelectedIndex(0);
+    list_bulan.setSelectedIndex(0);
+    list_tahun.setSelectedIndex(0);
+    list_kategori.setSelectedIndex(0);
+    list_metode.setSelectedIndex(0);
+    text_keterangan.setText("");
+    text_jumlah.setText("");
+    selectedID = -1;
+    hitungTotal();
+
+    }//GEN-LAST:event_btn_resetActionPerformed
+
+    private void text_totalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_text_totalActionPerformed
+        
+    }//GEN-LAST:event_text_totalActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(PagePengeluaranPribadi.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(PagePengeluaranPribadi.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(PagePengeluaranPribadi.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(PagePengeluaranPribadi.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new PagePengeluaranPribadi().setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btn_filter;
+    private javax.swing.JButton btn_hapus;
+    private javax.swing.JButton btn_reset;
+    private javax.swing.JButton btn_simpan;
+    private javax.swing.JButton btn_update;
+    private javax.swing.JComboBox<String> combobox_bulan;
+    private javax.swing.JComboBox<String> combobox_kategori;
+    private javax.swing.JComboBox<String> combobox_metode;
+    private javax.swing.JComboBox<String> combobox_tahun;
+    private javax.swing.JLabel filterbulan;
+    private javax.swing.JLabel filterkategori;
+    private javax.swing.JLabel filtertahun;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JComboBox<String> list_bulan;
+    private javax.swing.JComboBox<String> list_hari;
+    private javax.swing.JComboBox<String> list_kategori;
+    private javax.swing.JComboBox<String> list_metode;
+    private javax.swing.JComboBox<String> list_tahun;
+    private javax.swing.JLabel metode;
+    private javax.swing.JTable tbl_info;
+    private javax.swing.JTextField text_jumlah;
+    private javax.swing.JTextField text_keterangan;
+    private javax.swing.JTextField text_total;
+    // End of variables declaration//GEN-END:variables
+}
